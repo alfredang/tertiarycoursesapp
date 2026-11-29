@@ -41,3 +41,4 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         NSCalendarsWriteOnlyAccessUsageDescription: Adds your class days to your calendar when you tap "Add My Classes to Calendar".
+        NSCameraUsageDescription: Takes class photos that are saved to the class folder on the academy's Google Drive.

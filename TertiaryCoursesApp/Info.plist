@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>Adds your class days to your calendar when you tap "Add My Classes to Calendar".</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Takes class photos that are saved to the class folder on the academy's Google Drive.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 </dict>

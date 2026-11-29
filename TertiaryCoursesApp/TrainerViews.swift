@@ -25,6 +25,8 @@ struct TrainerClassView: View {
     /// Sections the trainer has opened; every section starts collapsed, like the website's cards.
     @State private var open: Set<String> = []
     @State private var announcements: [Announcement] = []
+    /// Class Photos (Google Drive); nil until loaded, hidden when the site has no Drive connection.
+    @State private var photos: ClassPhotosReply?
     @State private var quizQR: SurveyLink?
     /// "all" or a session key while its Excel file downloads; the file then opens in the share sheet.
     @State private var exporting: String?
@@ -37,6 +39,7 @@ struct TrainerClassView: View {
                 if let d = detail {
                     overview(d)
                     FoldSection(title: "E-Attendance", icon: "checklist.checked", open: $open) { attendanceBody(d) }
+                    ClassPhotosSection(runId: runId, reply: $photos, open: $open)
                     AnnouncementsSection(runId: runId, items: $announcements, canPost: true, open: $open)
                     VirtualClassSection(mode: d.mode, link: d.virtualLink, open: $open)
                     FoldSection(title: "Courseware", icon: "folder", open: $open) { materialsBody(d) }
@@ -86,6 +89,7 @@ struct TrainerClassView: View {
             if detail == nil, d.bucket == "current" { open.insert("E-Attendance") }
             detail = d
             announcements = d.announcements ?? []
+            if let p = try? await store.classPhotos(runId: runId) { photos = p }
             error = nil
             if session.isEmpty || !d.sessions.contains(where: { $0.key == session }) {
                 session = (d.currentSession ?? "").isEmpty ? (d.sessions.first?.key ?? "") : (d.currentSession ?? "")
