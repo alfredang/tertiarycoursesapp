@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.12] — 2026-11-30 · build 13
+
+**What's New (user-facing):**
+> Admins can now open past classes: see the learners, their attendance, the course feedback and each review. Practice Exam opens signed in, in the AI Exams app when you have it.
+
+- Admin: a Past tab lists the confirmed classes of the last 12 months. Tap any class (Current, Upcoming, Past or on the Calendar) to see its learners with their contact details and sessions attended, the Course Feedback summary and each learner's review.
+- Developer: the course list opens on the enabled courses. The tabs are now Enabled, Disabled and All.
+- Practice Exam: Open Practice Exam signs you straight in, in the AI Exams app when it is installed, otherwise in the browser.
+
 ## [1.11] — 2026-11-30 · build 12
 
 **What's New (user-facing):**

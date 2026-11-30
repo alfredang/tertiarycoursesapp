@@ -73,6 +73,18 @@ struct PracticeExam: Decodable, Hashable {
     let registered: Bool?
 }
 
+/// Where "Open Practice Exam" goes (/mobileapi/{learner|trainer}/practiceexam). With autoSignIn
+/// both links are one-time and sign the person in (5 minutes, once); without it, the exams
+/// sign-in page and the plain AI Exams app.
+struct PracticeExamLaunch: Decodable, Hashable {
+    let webUrl: String
+    let appUrl: String?
+    let autoSignIn: Bool?
+    let message: String?
+}
+
+private struct PracticeExamLaunchReply: Decodable { let launch: PracticeExamLaunch }
+
 struct FeedbackQuestion: Decodable, Hashable {
     let label: String
     let average: Double?
@@ -124,7 +136,48 @@ struct AdminClassesReply: Decodable {
     let current: [AdminClass]?
     let upcoming: [AdminClass]?
     let classes: [AdminClass]?
+    // 1.12: confirmed classes that have ended (absent from older sites).
+    var past: [AdminClass]? = nil
 }
+
+/// One learner of a class on the admin class page.
+struct AdminLearner: Decodable, Hashable {
+    let name: String
+    let email: String
+    let phone: String
+    let walkin: Bool
+    let attended: Int
+}
+
+/// One learner's Course Feedback response.
+struct AdminReview: Decodable, Hashable {
+    let name: String
+    let date: String
+    let rating: Double?
+    let comment: String
+}
+
+/// A class as the admin class page shows it (/mobileapi/staff/class).
+struct AdminClassDetail: Decodable {
+    let runId: Int
+    let classId: String
+    let sku: String
+    let title: String
+    let startDate: String
+    let endDate: String
+    let startTime: String
+    let endTime: String
+    let mode: String
+    let venue: String
+    let trainer: String
+    let learnerCount: Int
+    let sessionCount: Int
+    let learners: [AdminLearner]
+    let feedbackSummary: FeedbackSummary?
+    let reviews: [AdminReview]
+}
+
+private struct AdminClassReply: Decodable { let `class`: AdminClassDetail }
 
 /// One course in the Developer home (/mobileapi/staff/courses).
 struct DevCourse: Decodable, Hashable, Identifiable {
@@ -267,9 +320,21 @@ extension LearnerStore {
         return try await API.shared.get("staff/classes", query: q)
     }
 
+    func loadAdminClass(runId: Int) async throws -> AdminClassDetail {
+        let reply: AdminClassReply = try await API.shared.get("staff/class", query: ["role": activeRole, "run_id": String(runId)])
+        return reply.class
+    }
+
     func loadDevCourse(id: Int) async throws -> DevCourseDetail {
         let reply: DevCourseReply = try await API.shared.get("staff/course", query: ["role": activeRole, "id": String(id)])
         return reply.course
+    }
+
+    /// One-time links that open the class's practice exam signed in (see PracticeExamLaunch).
+    func practiceExamLaunch(runId: Int, trainer: Bool) async throws -> PracticeExamLaunch {
+        let reply: PracticeExamLaunchReply = try await API.shared.post(
+            trainer ? "trainer/practiceexam" : "learner/practiceexam", body: ["run_id": runId])
+        return reply.launch
     }
 
     /// Turns a course's practice exam on (linked to `examSlug`) or off (""). The server checks the role.
@@ -674,6 +739,8 @@ struct DotLabel: LabelStyle {
 /// Post Course Feedback summary: overall score, a bar per question, then the comments.
 struct FeedbackSummaryView: View {
     let summary: FeedbackSummary
+    /// Off where each response is listed on its own (the admin class page's Reviews).
+    var showComments = true
     @State private var allComments = false
 
     private static func score(_ v: Double?) -> String {
@@ -721,7 +788,7 @@ struct FeedbackSummaryView: View {
                 .accessibilityElement(children: .combine)
             }
 
-            if !summary.comments.isEmpty {
+            if showComments && !summary.comments.isEmpty {
                 Text("Comments").font(.subheadline.weight(.semibold)).padding(.top, 4)
                 ForEach(Array((allComments ? summary.comments : Array(summary.comments.prefix(3))).enumerated()), id: \.offset) { _, c in
                     HStack(alignment: .top, spacing: 8) {
@@ -887,27 +954,65 @@ struct SupportView: View {
 
 // MARK: - Practice Exam
 
-/// The Practice Exam section of the class page. No QR code in the apps: the learner (or the
-/// trainer, for someone without the app) fills in the self-register form inside the app.
+/// The Practice Exam section of the class page. "Open Practice Exam" opens the exam in the
+/// AI Exams app when it is installed, otherwise in the browser, signed in as this account
+/// (one-time links from the server). No QR code in the apps: the learner (or the trainer, for
+/// someone without the app) fills in the self-register form inside the app.
 struct PracticeExamBody: View {
     let exam: PracticeExam
+    let runId: Int
     let trainer: Bool
     let openForm: (URL) -> Void
+
+    @EnvironmentObject private var store: LearnerStore
+    @State private var opening = false
+    @State private var notice: String?
+
+    /// A registered learner (or any trainer: they are registered automatically) opens the exam;
+    /// `registered == nil` means the exams site could not be checked, so offer it anyway.
+    private var canOpen: Bool { trainer || exam.registered != false }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if exam.registered == true {
                 Label(trainer ? "You are registered for the \(exam.examCode) practice exam."
-                              : "You are registered for the \(exam.examCode) practice exam. Sign in with your email to start it.",
+                              : "You are registered for the \(exam.examCode) practice exam.",
                       systemImage: "checkmark.seal.fill")
                     .font(.subheadline)
                     .foregroundStyle(Theme.success)
             } else if trainer {
                 Text("You are registered for the \(exam.examCode) practice exam automatically. Learners register with the self-register form; the QR code for the class to scan is on the web class page.")
                     .font(.subheadline)
-            } else {
+            } else if exam.registered == false {
                 Text("Register for the \(exam.examCode) practice exam on Tertiary Exams. We email you the exam link.")
                     .font(.subheadline)
+            }
+            if canOpen {
+                Button { Task { await openExam() } } label: {
+                    HStack(spacing: 10) {
+                        if opening {
+                            ProgressView().tint(.white)
+                        } else {
+                            Image(systemName: "play.circle.fill").font(.title3)
+                        }
+                        Text("Open Practice Exam").font(.headline)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.roundedRectangle(radius: 14))
+                .tint(Theme.accent)
+                .disabled(opening)
+                .shadow(color: Theme.accent.opacity(0.35), radius: 8, y: 3)
+                .accessibilityIdentifier("practiceExamOpen")
+                Text("Opens in the AI Exams app if you have it, otherwise in your browser. You are signed in automatically.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                if let notice {
+                    Label(notice, systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.warning)
+                }
             }
             if exam.open == false && exam.registered != true {
                 Text("Registration opens the day before the class and closes 7 days after it ends.")
@@ -915,21 +1020,54 @@ struct PracticeExamBody: View {
                     .foregroundStyle(.secondary)
             }
             if exam.registered != true || trainer, exam.open != false, let url = URL(string: exam.selfRegisterUrl) {
+                let registerFirst = !trainer && exam.registered == false
                 Button { openForm(url) } label: {
                     Label(trainer ? "Open Self-Register Form" : "Register for the Practice Exam",
                           systemImage: "square.and.pencil")
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: registerFirst ? 52 : 40)
+                        .font(registerFirst ? .headline : .subheadline.weight(.semibold))
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
+                .modifier(PracticeExamFormButtonStyle(prominent: registerFirst))
                 .accessibilityIdentifier("practiceExamForm")
             }
-            if let site = exam.examUrl, !site.isEmpty, let url = URL(string: site.hasSuffix("/login") ? site : site + "/login") {
-                Link(destination: url) {
-                    Label("Open Tertiary Exams", systemImage: "arrow.up.right.square")
-                }
-                .font(.subheadline.weight(.semibold))
-            }
+        }
+    }
+
+    /// The AI Exams app when installed (aiexams:// is in LSApplicationQueriesSchemes), else the
+    /// browser. If the server cannot make sign-in links, the exams sign-in page still opens.
+    private func openExam() async {
+        opening = true
+        notice = nil
+        defer { opening = false }
+        var web = fallbackWebURL
+        var app: URL? = URL(string: "aiexams://")
+        do {
+            let launch = try await store.practiceExamLaunch(runId: runId, trainer: trainer)
+            if let w = URL(string: launch.webUrl) { web = w }
+            app = launch.appUrl.flatMap { URL(string: $0) }
+            if launch.autoSignIn != true, let m = launch.message, !m.isEmpty { notice = m }
+        } catch {
+            notice = "Sign in to Tertiary Exams with your email."
+        }
+        if let app, UIApplication.shared.canOpenURL(app), await UIApplication.shared.open(app) {
+            return
+        }
+        if let web { await UIApplication.shared.open(web) }
+    }
+
+    private var fallbackWebURL: URL? {
+        guard let site = exam.examUrl, !site.isEmpty else { return nil }
+        return URL(string: site.hasSuffix("/login") ? site : site + "/login")
+    }
+}
+
+private struct PracticeExamFormButtonStyle: ViewModifier {
+    let prominent: Bool
+    func body(content: Content) -> some View {
+        if prominent {
+            content.buttonStyle(.borderedProminent).buttonBorderShape(.roundedRectangle(radius: 14)).tint(Theme.accent)
+        } else {
+            content.buttonStyle(.bordered).buttonBorderShape(.roundedRectangle(radius: 12)).tint(Theme.accent)
         }
     }
 }

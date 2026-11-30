@@ -46,8 +46,10 @@ For each app pair:
 
 - iOS: unit tests, then UI tests on an iPhone **and** an iPad simulator (the project's own simulators,
   booted by name).
-- Android: `./gradlew :app:testDebugUnitTest` and `./gradlew :app:bundleRelease` (signed with the
-  project's upload keystore).
+- Android: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"` first (no system JDK:
+  gradle otherwise fails with "Unable to locate a Java Runtime", easy to miss in filtered output), then
+  `./gradlew :app:testDebugUnitTest` and `./gradlew :app:bundleRelease` (signed with the project's upload
+  keystore). Expect `BUILD SUCCESSFUL` and a fresh AAB timestamp.
 - A failing test stops the release for that app. Fix it, or report it and continue with the other app.
 - If an iPhone is wired (`xcrun devicectl list devices`, "available (paired)"), install the build on it
   for the user (`xcodebuild … -destination id=<udid> build`, then `xcrun devicectl device install app`).

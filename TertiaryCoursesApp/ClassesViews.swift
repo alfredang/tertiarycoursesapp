@@ -313,7 +313,7 @@ struct ClassDetailView: View {
                     }
                     if let pe = d.practiceExam {
                         FoldSection(title: "Practice Exam", icon: "graduationcap", badge: pe.examCode, open: $open) {
-                            PracticeExamBody(exam: pe, trainer: false) { examForm = DocLink(title: "\(pe.examCode) Practice Exam", url: $0) }
+                            PracticeExamBody(exam: pe, runId: runId, trainer: false) { examForm = DocLink(title: "\(pe.examCode) Practice Exam", url: $0) }
                         }
                     }
                     FoldSection(title: "Course Survey", icon: "star.bubble", open: $open) { surveyBody(d) }

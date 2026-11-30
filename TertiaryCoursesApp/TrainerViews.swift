@@ -374,7 +374,7 @@ struct TrainerClassView: View {
     }
 
     private func practiceExamBody(_ pe: PracticeExam) -> some View {
-        PracticeExamBody(exam: pe, trainer: true) { doc = DocLink(title: "\(pe.examCode) Practice Exam", url: $0) }
+        PracticeExamBody(exam: pe, runId: runId, trainer: true) { doc = DocLink(title: "\(pe.examCode) Practice Exam", url: $0) }
     }
 
     /// Course Feedback, as on the website's class page: the QR of the class's feedback form

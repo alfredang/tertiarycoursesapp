@@ -11,7 +11,8 @@ phone version of the LMS on www.tertiarycourses.com.sg.
   classes they teach (WSQ and non-WSQ) beside the classes they attend, tagged Teaching / Attending.
 - **Class page** — the website's sections: E-Attendance, Announcements, Virtual Class Link, Courseware,
   Lesson (topics, links, videos, quizzes), Course Survey and Certificate; trainers also post announcements,
-  show quiz and Practice Exam QR codes and read the Course Feedback Summary.
+  show quiz and Practice Exam QR codes and read the Course Feedback Summary. Open Practice Exam signs
+  you straight in, in the AI Exams app when it is installed, otherwise in the browser.
 - **Trainer attendance** — take attendance per session and show the check-in QR.
 - **Digital attendance** — learners check in to the current session.
 - **Class reminders** — local notifications 3 days before, the evening before each class day and an
@@ -22,8 +23,10 @@ phone version of the LMS on www.tertiarycourses.com.sg.
 - **Calendar** — a month grid of class days (TIA TMS layout); add them to the iPhone calendar.
 - **Certificates** and **Support** tabs — certificate PDFs; feedback emailed to the academy and contacts.
   Billing (registrations and payment status) is in Account.
-- **Roles** — anyone with more than one role switches with "View as": Learner, Trainer, Admin (classes and
-  calendar), Developer (course list and a course page with funding validity, course type,
+- **Roles** — anyone with more than one role switches with "View as": Learner, Trainer, Admin (Current, Upcoming
+  and Past classes and the calendar; tap a class for its learners with contact details and sessions attended,
+  the Course Feedback Summary and each review), Developer (course list, opening on Enabled, then Disabled and
+  All, and a course page with funding validity, course type,
   training and assessment hours, every courseware link and the Practice Exam switch), Marketing and Franchise Admin (dashboards).
 - **Profile** — edit name and phone; Light / Dark / System appearance saved to the account.
 - **Courses** — the public non-WSQ catalog; **account deletion** in Account.

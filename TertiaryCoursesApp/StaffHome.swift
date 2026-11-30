@@ -60,11 +60,18 @@ struct AdminHomeView: View {
     @EnvironmentObject private var store: LearnerStore
     @State private var data: AdminClassesReply?
     @State private var error: String?
-    @State private var upcoming = false
+    @State private var tab = Tab.current
     @State private var query = ""
 
+    enum Tab: Hashable { case current, upcoming, past }
+
     private var list: [AdminClass] {
-        let all = (upcoming ? data?.upcoming : data?.current) ?? []
+        let all: [AdminClass]
+        switch tab {
+        case .current: all = data?.current ?? []
+        case .upcoming: all = data?.upcoming ?? []
+        case .past: all = data?.past ?? []
+        }
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return all }
         return all.filter {
@@ -85,22 +92,24 @@ struct AdminHomeView: View {
                             KpiTile(value: k?.next30Days ?? 0, label: "Next 30 days")
                             KpiTile(value: k?.learnersToday ?? 0, label: "Learners today", highlight: true)
                         }
-                        Picker("Classes", selection: $upcoming) {
-                            Text("Current (\(data.current?.count ?? 0))").tag(false)
-                            Text("Upcoming (\(data.upcoming?.count ?? 0))").tag(true)
+                        Picker("Classes", selection: $tab) {
+                            Text("Current (\(data.current?.count ?? 0))").tag(Tab.current)
+                            Text("Upcoming (\(data.upcoming?.count ?? 0))").tag(Tab.upcoming)
+                            if let past = data.past { Text("Past (\(past.count))").tag(Tab.past) }
                         }
                         .pickerStyle(.segmented)
                         InlineSearch(prompt: "Search course, class ID or trainer", text: $query)
                         if list.isEmpty {
                             ContentUnavailableView {
-                                Label(query.isEmpty ? (upcoming ? "No upcoming classes" : "No classes running today") : "No classes found",
-                                      systemImage: "calendar.badge.clock")
+                                Label(query.isEmpty ? emptyTitle : "No classes found", systemImage: "calendar.badge.clock")
                             } description: {
-                                Text(query.isEmpty ? "Classes in the next 30 days appear here." : "Try another course, class ID or trainer.")
+                                Text(query.isEmpty
+                                     ? (tab == .past ? "Confirmed classes of the last 12 months appear here." : "Classes in the next 30 days appear here.")
+                                     : "Try another course, class ID or trainer.")
                             }
                             .padding(.top, 20)
                         }
-                        ForEach(list) { AdminClassCard(item: $0) }
+                        ForEach(list) { AdminClassLink(item: $0) }
                     } else if let error {
                         ErrorCard(message: error) { Task { await load() } }
                     } else {
@@ -119,8 +128,26 @@ struct AdminHomeView: View {
         }
     }
 
+    private var emptyTitle: String {
+        switch tab {
+        case .current: "No classes running today"
+        case .upcoming: "No upcoming classes"
+        case .past: "No past classes"
+        }
+    }
+
     private func load() async {
         do { data = try await store.loadAdminClasses(); error = nil } catch { self.error = error.localizedDescription }
+    }
+}
+
+/// An admin class card that opens the class page.
+struct AdminClassLink: View {
+    let item: AdminClass
+
+    var body: some View {
+        NavigationLink { AdminClassDetailView(item: item) } label: { AdminClassCard(item: item) }
+            .buttonStyle(.plain)
     }
 }
 
@@ -158,17 +185,173 @@ struct AdminClassCard: View {
     }
 }
 
+// MARK: - Admin class page
+
+/// One class for the Admin role: when and where, the trainer, every learner with their
+/// contact details and sessions attended, the Course Feedback summary and each review.
+struct AdminClassDetailView: View {
+    @EnvironmentObject private var store: LearnerStore
+    let item: AdminClass
+    @State private var detail: AdminClassDetail?
+    @State private var error: String?
+    @State private var allLearners = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(item.classId.isEmpty ? item.sku : "\(item.sku) · \(item.classId)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                Text(item.title).font(.title3.weight(.semibold))
+                if let d = detail {
+                    HStack(spacing: 8) {
+                        KpiTile(value: d.learnerCount, label: d.learnerCount == 1 ? "Learner" : "Learners")
+                        KpiTile(value: d.feedbackSummary?.count ?? d.reviews.count, label: "Feedback", highlight: true)
+                        KpiTile(value: d.sessionCount, label: d.sessionCount == 1 ? "Session" : "Sessions")
+                    }
+                    card("Class details") {
+                        row("Dates", Fmt.range(d.startDate, d.endDate))
+                        row("Time", Fmt.times(d.startTime, d.endTime))
+                        row("Trainer", d.trainer.isEmpty ? "No trainer assigned" : d.trainer)
+                        row("Mode", d.mode == "Classroom" ? "Physical" : d.mode)
+                        row("Venue", d.venue)
+                    }
+                    learnersCard(d)
+                    card("Course Feedback Summary") {
+                        if let summary = d.feedbackSummary, summary.count > 0 {
+                            FeedbackSummaryView(summary: summary, showComments: d.reviews.isEmpty)
+                        } else {
+                            Text("No feedback yet for this class.").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                    if !d.reviews.isEmpty {
+                        card("Reviews (\(d.reviews.count))") {
+                            ForEach(Array(d.reviews.enumerated()), id: \.offset) { _, r in reviewRow(r) }
+                        }
+                    }
+                } else if let error {
+                    ErrorCard(message: error) { Task { await load() } }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity).padding(.top, 60)
+                }
+            }
+            .padding(20)
+        }
+        .background(Theme.page)
+        .pullToRefresh { await load() }
+        .navigationTitle(item.classId.isEmpty ? item.sku : item.classId)
+        .navigationBarTitleDisplayMode(.inline)
+        .task { if detail == nil { await load() } }
+    }
+
+    private func load() async {
+        do { detail = try await store.loadAdminClass(runId: item.runId); error = nil } catch { self.error = error.localizedDescription }
+    }
+
+    private func learnersCard(_ d: AdminClassDetail) -> some View {
+        card("Learners (\(d.learners.count))") {
+            if d.learners.isEmpty {
+                Text("No learners registered for this class.").font(.subheadline).foregroundStyle(.secondary)
+            }
+            let shown = allLearners ? d.learners : Array(d.learners.prefix(10))
+            ForEach(Array(shown.enumerated()), id: \.offset) { i, l in
+                if i > 0 { Divider() }
+                learnerRow(l, sessions: d.sessionCount)
+            }
+            if d.learners.count > 10 {
+                Button(allLearners ? "Show fewer" : "Show all \(d.learners.count) learners") {
+                    withAnimation { allLearners.toggle() }
+                }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.borderless)
+            }
+        }
+    }
+
+    private func learnerRow(_ l: AdminLearner, sessions: Int) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(l.name).font(.subheadline.weight(.semibold))
+                if l.walkin { StatusChip(text: "Walk-in", color: Theme.accent) }
+                Spacer(minLength: 8)
+                if sessions > 0 {
+                    Text("\(l.attended)/\(sessions) attended")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(l.attended >= sessions ? Theme.success : l.attended == 0 ? .red : Theme.warning)
+                }
+            }
+            if !l.email.isEmpty, let url = URL(string: "mailto:\(l.email)") {
+                Link(destination: url) { Label(l.email, systemImage: "envelope").font(.footnote) }
+            }
+            if !l.phone.isEmpty, let url = URL(string: "tel:\(l.phone.filter { $0.isNumber || $0 == "+" })") {
+                Link(destination: url) { Label(l.phone, systemImage: "phone").font(.footnote) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func reviewRow(_ r: AdminReview) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                HStack(spacing: 1) {
+                    ForEach(1...5, id: \.self) { i in
+                        let v = r.rating ?? 0
+                        Image(systemName: v >= Double(i) ? "star.fill" : v >= Double(i) - 0.5 ? "star.leadinghalf.filled" : "star")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.yellow)
+                if let v = r.rating { Text(v.formatted(.number.precision(.fractionLength(0...1)))).font(.caption.weight(.bold)) }
+                Spacer(minLength: 8)
+                Text(Fmt.date(r.date).map { $0.formatted(.dateTime.day().month(.abbreviated).year()) } ?? r.date)
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if !r.name.isEmpty { Text(r.name).font(.subheadline.weight(.semibold)) }
+            Text(r.comment.isEmpty ? "No comment." : r.comment)
+                .font(.subheadline)
+                .foregroundStyle(r.comment.isEmpty ? .secondary : .primary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.page, in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func row(_ label: String, _ value: String?) -> some View {
+        if let v = value, !v.isEmpty {
+            HStack(alignment: .firstTextBaseline) {
+                Text(label).font(.subheadline).foregroundStyle(.secondary)
+                Spacer(minLength: 12)
+                Text(v).font(.subheadline.weight(.medium)).multilineTextAlignment(.trailing)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func card<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.headline)
+            content()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.cardBorder, lineWidth: 1))
+    }
+}
+
 // MARK: - Developer home
 
 struct DeveloperHomeView: View {
     @EnvironmentObject private var store: LearnerStore
     @State private var data: DevCoursesReply?
     @State private var error: String?
-    @State private var filter = Filter.all
+    @State private var filter = Filter.enabled
     @State private var query = ""
 
     enum Filter: String, CaseIterable, Identifiable {
-        case all = "All", enabled = "Enabled", disabled = "Disabled"
+        case enabled = "Enabled", disabled = "Disabled", all = "All"
         var id: String { rawValue }
     }
 
@@ -747,7 +930,7 @@ struct AdminCalendarView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
-                    ForEach(day) { AdminClassCard(item: $0) }
+                    ForEach(day) { AdminClassLink(item: $0) }
                 }
                 .padding(20)
             }
