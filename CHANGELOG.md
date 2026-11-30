@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.11] — 2026-11-30 · build 12
+
+**What's New (user-facing):**
+> Trainers can now take class photos on the class page. Each photo is saved to the class's folder on the academy's Google Drive, next to the attendance sheets.
+
+- Trainers: Class Photos on the class page. Take a photo or choose up to 10 from your library; each one is saved to the class's folder on the academy's Google Drive, next to the attendance sheets.
+
 ## [1.10] — 2026-11-27 · build 11
 
 **What's New (user-facing):**
