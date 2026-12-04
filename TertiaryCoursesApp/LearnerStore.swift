@@ -15,6 +15,68 @@ final class LearnerStore: ObservableObject {
     private var avatarLoadedVersion: Int?
 
     var isSignedIn: Bool { learner != nil }
+
+    // MARK: Face ID and Keep me signed in
+    //
+    // The device's own setting (Account > Sign-in): after 1, 3, 7 or 30 days, or every
+    // time the app opens, the session must be confirmed again. With Face ID on, the app
+    // locks and Face ID (or the passcode) unlocks it; with it off, the session ends and
+    // the person signs in with their email code or password.
+
+    /// The app is covered by the lock screen until Face ID unlocks it.
+    @Published private(set) var locked = false
+    /// Shown on the sign-in screen after a session ended on its own.
+    @Published var sessionNotice: String?
+    /// Offer Face ID once after a sign-in on a device that has it.
+    @Published var offerBiometrics = false
+
+    /// Locks the app, or ends the session when Face ID cannot unlock it.
+    private func lockOrSignOut() async {
+        if AppLock.biometricsEnabled && AppLock.canUnlock {
+            locked = true
+        } else {
+            let length = AppLock.length
+            await signOut()
+            sessionNotice = length.interval == nil
+                ? "For your security, please sign in again."
+                : "You have been signed in for \(length.label). For your security, please sign in again."
+        }
+    }
+
+    /// Face ID (or the passcode). Returns a message to show when it did not unlock.
+    func unlock() async -> String? {
+        switch await AppLock.authenticate(reason: "Unlock \(Site.appName).") {
+        case .success:
+            AppLock.markAuthenticated()
+            locked = false
+            Task { await refreshIfStale() }
+            return nil
+        case .failure(let f):
+            return f.message
+        }
+    }
+
+    /// The app went to the background: "Ask every time" locks it now, so the app
+    /// switcher shows the lock screen rather than the person's classes.
+    func didEnterBackground() {
+        guard isSignedIn, !locked, AppLock.length.interval == nil else { return }
+        Task { await lockOrSignOut() }
+    }
+
+    /// The app came back to the front: check the sign-in period, then refresh.
+    func didBecomeActive() async {
+        guard isSignedIn, !restoring else { return }
+        if !locked, AppLock.length.interval != nil, AppLock.periodExpired() {
+            await lockOrSignOut()
+        }
+        if !locked { await refreshIfStale() }
+    }
+
+    #if DEBUG
+    private var uiTesting: Bool { ProcessInfo.processInfo.environment["UITEST_SIGNIN"] != nil }
+    #else
+    private var uiTesting: Bool { false }
+    #endif
     // MARK: Roles
     //
     // The app shows one role at a time. Every account that holds more than one role
@@ -98,6 +160,15 @@ final class LearnerStore: ObservableObject {
         }
         #endif
         guard Keychain.read() != nil else { return }
+        // Opened after the sign-in period (or "Ask every time"): lock first, so nothing shows.
+        if AppLock.periodExpired() {
+            if AppLock.biometricsEnabled && AppLock.canUnlock {
+                locked = true
+            } else {
+                await lockOrSignOut()
+                return
+            }
+        }
         do {
             let me: MeReply = try await API.shared.get("auth/me")
             setLearner(me.learner)
@@ -143,6 +214,13 @@ final class LearnerStore: ObservableObject {
 
     private func finishSignIn(_ reply: AuthReply) throws {
         try Keychain.save(reply.token)
+        AppLock.markAuthenticated()
+        locked = false
+        sessionNotice = nil
+        if !uiTesting, !AppLock.biometricsEnabled, !UserDefaults.standard.bool(forKey: AppLock.offeredKey),
+           AppLock.biometry != .none {
+            offerBiometrics = true
+        }
         // Record the role picked on the sign-in screen (the default, Learner, included).
         UserDefaults.standard.set(loginRole, forKey: "loginRole")
         viewRole = ""
@@ -152,6 +230,17 @@ final class LearnerStore: ObservableObject {
             roleNotice = "This account does not teach any classes, so you are signed in as a learner."
         }
         Task { await refreshAll() }
+    }
+
+    /// The one-time offer after sign-in: turn on Face ID (proved with one scan) or not now.
+    func answerBiometricOffer(_ accept: Bool) async {
+        offerBiometrics = false
+        UserDefaults.standard.set(true, forKey: AppLock.offeredKey)
+        guard accept else { return }
+        if case .success = await AppLock.authenticate(reason: "Turn on \(AppLock.biometryName) for \(Site.appName).", biometricsOnly: true) {
+            AppLock.biometricsEnabled = true
+            AppLock.markAuthenticated()
+        }
     }
 
     func signOut() async {
@@ -168,6 +257,8 @@ final class LearnerStore: ObservableObject {
 
     func clear() {
         Keychain.clear()
+        locked = false
+        offerBiometrics = false
         learner = nil
         classes = nil
         trainerClasses = nil
@@ -216,7 +307,7 @@ final class LearnerStore: ObservableObject {
 
     /// Called when the app comes back to the foreground: at most once every 5 minutes.
     func refreshIfStale() async {
-        guard isSignedIn, !restoring else { return }
+        guard isSignedIn, !restoring, !locked else { return }
         if let last = lastClassRefresh, Date().timeIntervalSince(last) < 300 { return }
         if let me: MeReply = try? await API.shared.get("auth/me") { setLearner(me.learner) }
         guard isSignedIn else { return }

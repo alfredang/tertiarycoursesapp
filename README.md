@@ -7,6 +7,7 @@ Native SwiftUI app for **learners and trainers** of
 phone version of the LMS on www.tertiarycourses.com.sg.
 
 - **Sign in** with an emailed one-time code or the website password (learner or trainer login).
+- **Face ID and Keep me signed in** — unlock with Face ID (or the passcode); stay signed in for 1, 3, 7 or 30 days, or be asked every time (Account > Sign-in).
 - **My Classes** — current, upcoming and past classes; venue / online link. A trainer sees the
   classes they teach (WSQ and non-WSQ) beside the classes they attend, tagged Teaching / Attending.
 - **Class page** — the website's sections: E-Attendance, Announcements, Virtual Class Link, Courseware,

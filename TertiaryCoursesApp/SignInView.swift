@@ -39,6 +39,15 @@ struct SignInView: View {
                     AcademyBrandHeader(appName: Site.appName)
                         .padding(.top, 12)
 
+                    if let notice = store.sessionNotice {
+                        Label(notice, systemImage: "lock.fill")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.accent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
                     // The sign-in card
                     VStack(alignment: .leading, spacing: 16) {
                         VStack(alignment: .leading, spacing: 4) {

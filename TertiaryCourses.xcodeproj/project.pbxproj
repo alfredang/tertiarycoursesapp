@@ -11,6 +11,7 @@
 		08147DA1D2C6C745CCC02C8E /* TrainerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF52D5798799A2E77EE173D3 /* TrainerViews.swift */; };
 		1F93E8993DE9413CF3E068EC /* SupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A60B8CE9FC92C5A9928C110 /* SupportViews.swift */; };
 		27FA8E5DEEB0D2212E31A7BD /* CatalogViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8BA9CE3E0A5CDE50E67485 /* CatalogViews.swift */; };
+		28A40B1A30F9E9C3B7BBF550 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD3A99A41750E3FB90E462E /* AppLock.swift */; };
 		2DD7969EE5582B9979711CDE /* LearnerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B75E75A43D4B99DE3E1BDA66 /* LearnerViews.swift */; };
 		2DDCBBBF82EACAEEC064179D /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28F4BA980C833D1E1A903B7B /* Models.swift */; };
 		53C77E55B6778F4AE46EC74F /* ClassPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4F60663827C160E7156C74 /* ClassPage.swift */; };
@@ -48,6 +49,7 @@
 		B75E75A43D4B99DE3E1BDA66 /* LearnerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnerViews.swift; sourceTree = "<group>"; };
 		C50E32329A42EE859383F1AD /* ClassesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassesViews.swift; sourceTree = "<group>"; };
 		CB0AEC1F624DA71BC8ABF2EF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DCD3A99A41750E3FB90E462E /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
 		DF7027708F6D776513C46AF8 /* LearnerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnerStore.swift; sourceTree = "<group>"; };
 		EF52D5798799A2E77EE173D3 /* TrainerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainerViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -57,6 +59,7 @@
 			isa = PBXGroup;
 			children = (
 				7CC970078B317811F7577236 /* API.swift */,
+				DCD3A99A41750E3FB90E462E /* AppLock.swift */,
 				CB0AEC1F624DA71BC8ABF2EF /* Assets.xcassets */,
 				7EA3D98711FE7D782174B0AF /* BrandHeader.swift */,
 				62D51CF477C4B623705F9198 /* Catalog.json */,
@@ -168,6 +171,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A06EFB8DC96BECEEE4E6A42F /* API.swift in Sources */,
+				28A40B1A30F9E9C3B7BBF550 /* AppLock.swift in Sources */,
 				B5CB9D8EC4973A3C63DB4E6C /* BrandHeader.swift in Sources */,
 				27FA8E5DEEB0D2212E31A7BD /* CatalogViews.swift in Sources */,
 				53C77E55B6778F4AE46EC74F /* ClassPage.swift in Sources */,
@@ -224,7 +228,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -238,7 +242,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.12;
+				MARKETING_VERSION = 1.13;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -329,7 +333,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = GU9WTSTX9M;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -349,7 +353,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.12;
+				MARKETING_VERSION = 1.13;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

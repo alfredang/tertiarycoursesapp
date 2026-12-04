@@ -139,6 +139,9 @@ struct RootView: View {
                     .tint(Theme.accent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Theme.page)
+            } else if store.isSignedIn && store.locked {
+                // Replaces the tabs (and closes any open page) until Face ID unlocks.
+                LockView()
             } else if store.isSignedIn {
                 LearnerTabs()
             } else {
@@ -150,7 +153,11 @@ struct RootView: View {
         .onChange(of: store.isSignedIn) { _, _ in applyAppearance() }
         .onChange(of: store.restoring) { _, _ in applyAppearance() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refreshIfStale() } }
+            switch phase {
+            case .active: Task { await store.didBecomeActive() }
+            case .background: store.didEnterBackground()
+            default: break
+            }
         }
         .task {
             async let r: Void = store.restore()
@@ -235,6 +242,18 @@ struct LearnerTabs: View {
         .alert("Signed in", isPresented: Binding(get: { store.roleNotice != nil }, set: { if !$0 { store.roleNotice = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(store.roleNotice ?? "") }
+        // Offered once after sign-in, after any role notice.
+        .background {
+            Color.clear.alert("Use \(AppLock.biometryName)?", isPresented: Binding(
+                get: { store.offerBiometrics && store.roleNotice == nil },
+                set: { if !$0 && store.offerBiometrics { Task { await store.answerBiometricOffer(false) } } }
+            )) {
+                Button("Use \(AppLock.biometryName)") { Task { await store.answerBiometricOffer(true) } }
+                Button("Not Now", role: .cancel) { Task { await store.answerBiometricOffer(false) } }
+            } message: {
+                Text("Unlock \(Site.appName) with \(AppLock.biometryName) instead of signing in again. You can change this and how long you stay signed in under Account > Sign-in.")
+            }
+        }
     }
 
     @ViewBuilder private func staffHome(_ role: String) -> some View {

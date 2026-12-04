@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.13] — 2026-12-04 · build 14
+
+**What's New (user-facing):**
+> Unlock the app with Face ID, and choose how long you stay signed in: 1, 3, 7 or 30 days, or ask every time. Find both in Account > Sign-in.
+
+- Face ID: turn on Unlock with Face ID in Account > Sign-in (or when the app offers it after you sign in). When your sign-in period ends, Face ID (or your iPhone passcode) unlocks the app; Sign in another way is always there.
+- Keep me signed in: choose 1 day, 3 days, 7 days, 30 days (the default) or Ask every time. Ask every time locks the app whenever you leave it. Without Face ID, the app asks for your email code or password when the period ends.
+
 ## [1.12] — 2026-11-30 · build 13
 
 **What's New (user-facing):**

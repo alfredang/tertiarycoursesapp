@@ -323,6 +323,8 @@ struct AccountView: View {
             List {
                 ProfileSections()
 
+                SignInSettingsSection()
+
                 Section {
                     ReminderSettingsRow()
                 } footer: {

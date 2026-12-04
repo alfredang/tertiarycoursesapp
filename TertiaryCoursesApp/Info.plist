@@ -34,6 +34,8 @@
 	<string>Adds your class days to your calendar when you tap "Add My Classes to Calendar".</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Takes class photos that are saved to the class folder on the academy's Google Drive.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlocks the app with Face ID instead of signing in again, when you turn it on in Account.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 </dict>

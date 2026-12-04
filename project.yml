@@ -6,8 +6,8 @@ options:
 settings:
   base:
     DEVELOPMENT_TEAM: GU9WTSTX9M
-    MARKETING_VERSION: "1.12"
-    CURRENT_PROJECT_VERSION: "13"
+    MARKETING_VERSION: "1.13"
+    CURRENT_PROJECT_VERSION: "14"
     SWIFT_VERSION: "5.0"
 targets:
   TertiaryCourses:
@@ -45,3 +45,4 @@ targets:
         UILaunchScreen: {}
         NSCalendarsWriteOnlyAccessUsageDescription: Adds your class days to your calendar when you tap "Add My Classes to Calendar".
         NSCameraUsageDescription: Takes class photos that are saved to the class folder on the academy's Google Drive.
+        NSFaceIDUsageDescription: Unlocks the app with Face ID instead of signing in again, when you turn it on in Account.
