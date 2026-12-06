@@ -5,6 +5,7 @@ import UserNotifications
 struct TertiaryCoursesApp: App {
     @StateObject private var store = LearnerStore()
     @StateObject private var catalog = CatalogStore()
+    @StateObject private var favourites = FavouritesStore()
 
     init() {
         // Selected segment in segmented pickers: brand blue, semibold — more visible than the default.
@@ -20,6 +21,7 @@ struct TertiaryCoursesApp: App {
             RootView()
                 .environmentObject(store)
                 .environmentObject(catalog)
+                .environmentObject(favourites)
         }
     }
 }
@@ -123,6 +125,7 @@ extension View {
 struct RootView: View {
     @EnvironmentObject private var store: LearnerStore
     @EnvironmentObject private var catalog: CatalogStore
+    @EnvironmentObject private var favourites: FavouritesStore
     @Environment(\.scenePhase) private var scenePhase
 
     /// The sign-in pages (Sign In, Admin sign-in) are always light, whatever the device
@@ -150,7 +153,14 @@ struct RootView: View {
         }
         .tint(Theme.accent)
         .onAppear { applyAppearance() }
-        .onChange(of: store.isSignedIn) { _, _ in applyAppearance() }
+        .onChange(of: store.isSignedIn) { _, signedIn in
+            applyAppearance()
+            if !signedIn { favourites.clear() }
+        }
+        .alert("Favourites", isPresented: Binding(get: { favourites.toggleError != nil },
+                                                  set: { if !$0 { favourites.toggleError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(favourites.toggleError ?? "") }
         .onChange(of: store.restoring) { _, _ in applyAppearance() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

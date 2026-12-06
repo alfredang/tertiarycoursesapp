@@ -1140,9 +1140,10 @@ struct ContactRow: View {
     }
 }
 
-/// Lays chips out left to right, wrapping to new centred rows.
+/// Lays chips out left to right, wrapping to new rows (centred, or left-aligned).
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
+    var centred = true
 
     private func rows(_ subviews: Subviews, width: CGFloat) -> [[(Int, CGSize)]] {
         var rows: [[(Int, CGSize)]] = [[]]
@@ -1167,7 +1168,7 @@ struct FlowLayout: Layout {
         var y = bounds.minY
         for row in rows(subviews, width: bounds.width) {
             let rowWidth = row.reduce(0) { $0 + $1.1.width } + spacing * CGFloat(max(row.count - 1, 0))
-            var x = bounds.minX + (bounds.width - rowWidth) / 2
+            var x = bounds.minX + (centred ? (bounds.width - rowWidth) / 2 : 0)
             let h = row.map { $0.1.height }.max() ?? 0
             for (i, size) in row {
                 subviews[i].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))

@@ -317,6 +317,16 @@ struct AccountView: View {
     @State private var deleting = false
     @State private var message: String?
     @State private var path = NavigationPath()
+    /// Screenshot automation: OPEN_SCREEN=favourites|catalog opens that page.
+    @State private var openFavourites = AccountView.openScreen == "favourites"
+    @State private var openCatalog = AccountView.openScreen == "catalog"
+    private static var openScreen: String {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["OPEN_SCREEN"] ?? ""
+        #else
+        ""
+        #endif
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -342,6 +352,11 @@ struct AccountView: View {
                 Section("Explore") {
                     NavigationLink { CatalogView(embedded: true) } label: {
                         Label("Browse Courses", systemImage: "books.vertical.fill")
+                    }
+                    if store.canFavourite {
+                        NavigationLink { FavouritesView() } label: {
+                            Label("My Favourites", systemImage: "star.fill")
+                        }
                     }
                     Link(destination: Site.baseURL) {
                         Label(Site.websiteLabel, systemImage: "globe")
@@ -381,6 +396,8 @@ struct AccountView: View {
             .navigationTitle("Account")
             .navigationBarTitleDisplayMode(.inline)
             .brandToolbar()
+            .navigationDestination(isPresented: $openFavourites) { FavouritesView() }
+            .navigationDestination(isPresented: $openCatalog) { CatalogView(embedded: true) }
             .confirmationDialog("Sign out of \(Site.appName)?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Sign Out", role: .destructive) { Task { await store.signOut() } }
             }

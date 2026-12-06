@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.14] — 2026-12-06 · build 15
+
+**What's New (user-facing):**
+> Star courses as favourites and find them in My Favourites. Your favourites are shared with the website's Browse Courses page.
+
+- Favourites: a star on every course card in Browse Courses and an Add to Favourites button on the course page. One tap stars or unstars a course; if the site cannot save it, the star goes back and the app says why.
+- Browse Courses has an All / Favourites switch at the top, and Account > Explore has My Favourites. Each favourite shows its cover, code, duration, next class date and funding pills; tap it for every upcoming class date, the funding validity, View Schedule & Register and, where offered, Direct Application.
+- Favourites are one list with the website's Browse Courses page, so a course starred on either shows on both. Signed-in learners and trainers only; not shown when signed out or in a staff view.
+
 ## [1.13] — 2026-12-04 · build 14
 
 **What's New (user-facing):**

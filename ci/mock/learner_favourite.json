@@ -1,0 +1,87 @@
+{
+ "ok": true,
+ "count": 4,
+ "ids": [
+  437,
+  860,
+  204,
+  1756
+ ],
+ "courses": [
+  {
+   "id": 437,
+   "sku": "C437",
+   "title": "Claude Certified Architect - Foundations (CCAR-F) Exam Prep",
+   "image": "https://pub-77c0dec029944b0386e40673ce81081f.r2.dev/course-covers/C437-20261023-163503.png",
+   "url": "https://www.tertiarycourses.com.sg/claude-certified-architect-foundations-ccar-f-exam-prep.html",
+   "duration": "2 days (15 hrs)",
+   "active": true,
+   "funded": false,
+   "badges": [],
+   "validity": "",
+   "direct_url": "",
+   "schedules": [
+    "19/20 Dec 2026 (Sat/Sun)",
+    "16/17 Jan 2027 (Sat/Sun)",
+    "20/21 Feb 2027 (Sat/Sun)"
+   ]
+  },
+  {
+   "id": 860,
+   "sku": "TGS-2022015539",
+   "title": "Applications Integration with Power Apps and Power Automate",
+   "image": "https://pub-77c0dec029944b0386e40673ce81081f.r2.dev/course-covers/TGS-2022015539-20260717-163417.png",
+   "url": "https://www.tertiarycourses.com.sg/wsq-applications-integration-with-power-apps-and-power-automate.html",
+   "duration": "16 Hours",
+   "active": true,
+   "funded": true,
+   "badges": [
+    "SFC",
+    "PSEA",
+    "SFEC",
+    "Funding Expired, Renewal Pending"
+   ],
+   "validity": "5 Sep 2022 - 4 Sep 2026",
+   "direct_url": "https://courses.myskillsfuture.gov.sg/courses/TGS-2022015539",
+   "schedules": [
+    "18/21 Dec 2026 (Fri/Mon)",
+    "2/3 Jan 2027 (Sat/Sun)",
+    "15/18 Jan 2027 (Fri/Mon)",
+    "30/31 Jan 2027 (Sat/Sun)",
+    "6/7 Feb 2027 (Sat/Sun)"
+   ]
+  },
+  {
+   "id": 204,
+   "sku": "C204",
+   "title": "3D Printing Masterclass",
+   "image": "https://pub-77c0dec029944b0386e40673ce81081f.r2.dev/course-covers/C204-20260930-203140.png",
+   "url": "https://www.tertiarycourses.com.sg/3d-printing-masterclass.html",
+   "duration": "1 day (7.5 hrs)",
+   "active": true,
+   "funded": false,
+   "badges": [],
+   "validity": "",
+   "direct_url": "",
+   "schedules": [
+    "12 Jan 2027 (Tue)",
+    "9 Feb 2027 (Tue)"
+   ]
+  },
+  {
+   "id": 1756,
+   "sku": "C1756",
+   "title": "AB-100 Microsoft Certified Agentic AI Business Solutions Architect",
+   "image": "https://pub-77c0dec029944b0386e40673ce81081f.r2.dev/course-covers/C1756-20260717-162820.png",
+   "url": "https://www.tertiarycourses.com.sg/ab-100-microsoft-certified-agentic-ai-business-solutions-architect.html",
+   "duration": "4 days (30 hrs)",
+   "active": true,
+   "funded": false,
+   "badges": [],
+   "validity": "",
+   "direct_url": "",
+   "schedules": []
+  }
+ ],
+ "on": true
+}

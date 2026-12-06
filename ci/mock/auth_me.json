@@ -1,0 +1,14 @@
+{
+ "ok": true,
+ "learner": {
+  "email": "learner@example.com",
+  "first_name": "Demo",
+  "last_name": "Learner",
+  "full_name": "Demo Learner",
+  "phone": "",
+  "theme": "system",
+  "roles": [
+   "learner"
+  ]
+ }
+}

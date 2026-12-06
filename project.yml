@@ -6,8 +6,8 @@ options:
 settings:
   base:
     DEVELOPMENT_TEAM: GU9WTSTX9M
-    MARKETING_VERSION: "1.13"
-    CURRENT_PROJECT_VERSION: "14"
+    MARKETING_VERSION: "1.14"
+    CURRENT_PROJECT_VERSION: "15"
     SWIFT_VERSION: "5.0"
 targets:
   TertiaryCourses:

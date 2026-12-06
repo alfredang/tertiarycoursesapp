@@ -6,12 +6,27 @@ struct CatalogView: View {
     var embedded = false
 
     @EnvironmentObject private var catalog: CatalogStore
+    @EnvironmentObject private var store: LearnerStore
+    @EnvironmentObject private var favourites: FavouritesStore
     @State private var selectedCategory = "All"
+    /// The All / Favourites switch at the top (signed-in learners only).
+    @State private var showFavourites = CatalogView.startOnFavourites
     @State private var searchText = ""
     /// Categories the user has collapsed. Sections start expanded.
     @State private var collapsed: Set<String> = []
 
     private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Screenshot automation: CATALOG_SEGMENT=favourites opens on Favourites.
+    private static var startOnFavourites: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["CATALOG_SEGMENT"] == "favourites"
+        #else
+        false
+        #endif
+    }
+    private var canStar: Bool { store.canFavourite }
+    private var favouritesShown: Bool { canStar && showFavourites }
 
     private var filtered: [Course] {
         catalog.courses.filter { c in
@@ -39,56 +54,80 @@ struct CatalogView: View {
     private var content: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Picker("Category", selection: $selectedCategory) {
-                        Text("All categories").tag("All")
-                        ForEach(catalog.categories, id: \.self) { Text($0).tag($0) }
+                if canStar {
+                    Picker("Show", selection: $showFavourites) {
+                        Text("All").tag(false)
+                        Text(favourites.ids.isEmpty ? "Favourites" : "Favourites (\(favourites.ids.count))").tag(true)
                     }
-                    .pickerStyle(.menu)
-                    Spacer()
-                    Text("\(filtered.count) course\(filtered.count == 1 ? "" : "s")")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    .pickerStyle(.segmented)
                 }
 
-                if catalog.courses.isEmpty {
-                    ProgressView("Loading courses…").frame(maxWidth: .infinity).padding(.top, 40)
-                } else if filtered.isEmpty {
-                    ContentUnavailableView {
-                        Label("No courses found", systemImage: "magnifyingglass")
-                    } description: {
-                        Text("Try a different keyword or category.")
-                    } actions: {
-                        Button("Clear Filters") {
-                            searchText = ""
-                            selectedCategory = "All"
-                        }
-                    }
-                    .padding(.top, 40)
+                if favouritesShown {
+                    FavouritesList(query: query)
                 } else {
-                    ForEach(sections, id: \.name) { section in
-                        CategorySection(
-                            name: section.name,
-                            courses: section.courses,
-                            isExpanded: !query.isEmpty || !collapsed.contains(section.name),
-                            toggle: {
-                                if collapsed.contains(section.name) { collapsed.remove(section.name) } else { collapsed.insert(section.name) }
-                            }
-                        )
-                    }
+                    catalogList
                 }
             }
             .padding(20)
         }
         .background(Theme.page)
-        .pullToRefresh { await catalog.refresh() }
-        .navigationTitle("Courses")
+        .pullToRefresh {
+            await catalog.refresh()
+            if canStar { await favourites.refresh() }
+        }
+        // Stars are shared with the website: reload them whenever the list appears.
+        .task(id: canStar) { if canStar { await favourites.refresh() } }
+        .navigationTitle(favouritesShown ? "Favourites" : "Courses")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search courses")
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: favouritesShown ? "Search favourites" : "Search courses")
         .navigationDestination(for: Course.self) { CourseDetailView(course: $0) }
+        .navigationDestination(for: FavouriteCourse.self) { FavouriteDetailView(course: $0) }
         .brandToolbar()
         .onChange(of: catalog.courses) { _, _ in
             if selectedCategory != "All" && !catalog.categories.contains(selectedCategory) { selectedCategory = "All" }
+        }
+    }
+
+    @ViewBuilder private var catalogList: some View {
+        HStack {
+            Picker("Category", selection: $selectedCategory) {
+                Text("All categories").tag("All")
+                ForEach(catalog.categories, id: \.self) { Text($0).tag($0) }
+            }
+            .pickerStyle(.menu)
+            Spacer()
+            Text("\(filtered.count) course\(filtered.count == 1 ? "" : "s")")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+
+        if catalog.courses.isEmpty {
+            ProgressView("Loading courses…").frame(maxWidth: .infinity).padding(.top, 40)
+        } else if filtered.isEmpty {
+            ContentUnavailableView {
+                Label("No courses found", systemImage: "magnifyingglass")
+            } description: {
+                Text("Try a different keyword or category.")
+            } actions: {
+                Button("Clear Filters") {
+                    searchText = ""
+                    selectedCategory = "All"
+                }
+            }
+            .padding(.top, 40)
+        } else {
+            ForEach(sections, id: \.name) { section in
+                CategorySection(
+                    name: section.name,
+                    courses: section.courses,
+                    isExpanded: !query.isEmpty || !collapsed.contains(section.name),
+                    showStar: canStar,
+                    toggle: {
+                        if collapsed.contains(section.name) { collapsed.remove(section.name) } else { collapsed.insert(section.name) }
+                    }
+                )
+            }
         }
     }
 }
@@ -117,6 +156,8 @@ struct CategorySection: View {
     let name: String
     let courses: [Course]
     let isExpanded: Bool
+    /// Signed-in learners get a star on each card.
+    var showStar = false
     let toggle: () -> Void
 
     var body: some View {
@@ -147,8 +188,12 @@ struct CategorySection: View {
 
             if isExpanded {
                 ForEach(courses) { course in
-                    NavigationLink(value: course) { CourseCard(course: course) }
+                    // The star sits over the card, outside the link, so tapping it never opens the course.
+                    NavigationLink(value: course) { CourseCard(course: course, reserveStar: showStar) }
                         .buttonStyle(.plain)
+                        .overlay(alignment: .topTrailing) {
+                            if showStar { FavouriteStar(courseId: course.id).padding(4) }
+                        }
                 }
             }
         }
@@ -157,6 +202,8 @@ struct CategorySection: View {
 
 struct CourseCard: View {
     let course: Course
+    /// Leaves room at the top right for the favourite star.
+    var reserveStar = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -171,6 +218,8 @@ struct CourseCard: View {
                         .foregroundStyle(.primary)
                         .multilineTextAlignment(.leading)
                 }
+                .padding(.trailing, reserveStar ? 30 : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Text(course.summary)
                 .font(.subheadline)
@@ -192,6 +241,7 @@ struct CourseCard: View {
 
 struct CourseDetailView: View {
     let course: Course
+    @EnvironmentObject private var store: LearnerStore
 
     var body: some View {
         ScrollView {
@@ -233,6 +283,10 @@ struct CourseDetailView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.brand)
                     .controlSize(.large)
+                }
+
+                if store.canFavourite {
+                    FavouriteButton(courseId: course.id)
                 }
 
                 Button {

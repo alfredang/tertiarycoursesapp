@@ -31,6 +31,9 @@ phone version of the LMS on www.tertiarycourses.com.sg.
   training and assessment hours, every courseware link and the Practice Exam switch), Marketing and Franchise Admin (dashboards).
 - **Profile** — edit name and phone; Light / Dark / System appearance saved to the account.
 - **Courses** — the public non-WSQ catalog; **account deletion** in Account.
+- **Favourites** — star a course on its card or course page; All / Favourites switch in Browse Courses and
+  My Favourites in Account > Explore. One list with the website's Browse Courses page
+  (`mobileapi/learner/favourites`, `learner/favourite`), so it can include funded courses starred on the web.
 
 ## Sister apps
 
@@ -66,6 +69,10 @@ xcodebuild -project TertiaryCourses.xcodeproj -scheme TertiaryCourses \
 - `scripts/make_icon.swift SG <out.png>` — renders the TC LMS icon.
 - `scripts/snapshot_catalog.sh` — refreshes the bundled offline catalog from the site.
 - `scripts/screenshots.sh <dir> <simulator-udid>` — App Store screenshots using the App Review sample account.
+- `ci/mock/` — canned API replies for a DEBUG build with no network sign-in: launch with
+  `SIMCTL_CHILD_MOCK_DIR=$PWD/ci/mock SIMCTL_CHILD_UITEST_SIGNIN='learner@example.com|x' SIMCTL_CHILD_START_TAB=4`
+  plus `SIMCTL_CHILD_OPEN_SCREEN=catalog|favourites`, `SIMCTL_CHILD_OPEN_FAVOURITE=<course id>` or
+  `SIMCTL_CHILD_CATALOG_SEGMENT=favourites`.
 
 ## Preview
 
