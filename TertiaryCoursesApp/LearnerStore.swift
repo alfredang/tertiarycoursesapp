@@ -160,6 +160,8 @@ final class LearnerStore: ObservableObject {
             // VIEW_AS=trainer|developer|… opens that role's view (the sign-in resets it).
             if isSignedIn, let role = ProcessInfo.processInfo.environment["VIEW_AS"], availableRoles.contains(role) {
                 await setViewRole(role)
+                // setViewRole opens the role's first tab; START_TAB still picks the shot's tab.
+                if let t = ProcessInfo.processInfo.environment["START_TAB"].flatMap(Int.init) { tab = t }
             }
             return
         }

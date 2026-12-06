@@ -77,6 +77,6 @@ xcodebuild -project TertiaryCourses.xcodeproj -scheme TertiaryCourses \
 
 ## Preview
 
-| My Classes | Teaching a class | Feedback | Calendar |
+| My Classes | Browse | My Profile | Teaching a class |
 |---|---|---|---|
-| ![](ci/screenshots/APP_IPHONE_67/01-classes.png) | ![](ci/screenshots/APP_IPHONE_67/02-trainer-class.png) | ![](ci/screenshots/APP_IPHONE_67/05-feedback.png) | ![](ci/screenshots/APP_IPHONE_67/06-calendar.png) |
+| ![](ci/screenshots/APP_IPHONE_67/01-classes.png) | ![](ci/screenshots/APP_IPHONE_67/02-browse.png) | ![](ci/screenshots/APP_IPHONE_67/07-profile.png) | ![](ci/screenshots/APP_IPHONE_67/08-trainer-class.png) |
