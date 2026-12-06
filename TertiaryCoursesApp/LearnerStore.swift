@@ -98,12 +98,15 @@ final class LearnerStore: ObservableObject {
     @Published var loginRole = UserDefaults.standard.string(forKey: "loginRole") ?? "learner" {
         didSet { UserDefaults.standard.set(loginRole, forKey: "loginRole") }
     }
-    /// The selected bottom tab (the home header's My Profile link jumps to Account).
     /// Shown once after sign-in when the chosen role is not available.
     @Published var roleNotice: String?
+    /// The selected bottom tab. The home header's My Profile link jumps to the Account
+    /// tab, or opens the profile sheet in the learner view, which has no Account tab.
     @Published var tab = ProcessInfo.processInfo.environment["START_TAB"].flatMap(Int.init) ?? 0
+    @Published var showProfile = false
     static let accountTab = 4
     static let dashboardTab = 5
+    static let browseTab = 6
 
     var availableRoles: [String] {
         guard let l = learner else { return [] }
@@ -117,6 +120,8 @@ final class LearnerStore: ObservableObject {
         return availableRoles.contains(loginRole) ? loginRole : (availableRoles.first ?? "learner")
     }
     var isTrainer: Bool { activeRole == "trainer" }
+    /// The learner view has Browse and Support in place of Account; My Profile opens it.
+    var hasAccountTab: Bool { staffRole != nil || isTrainer }
     /// The staff role being viewed, or nil in the trainer and learner views.
     var staffRole: String? { Self.staffRoleNames[activeRole] != nil ? activeRole : nil }
 
@@ -269,6 +274,7 @@ final class LearnerStore: ObservableObject {
         viewRole = ""
         UserDefaults.standard.removeObject(forKey: "viewRole")
         tab = 0
+        showProfile = false
         loginRole = "learner"
         Reminders.cancelAll()
         certificates = nil

@@ -865,7 +865,9 @@ struct HomeHeader: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Button { store.tab = LearnerStore.accountTab } label: {
+            Button {
+                if store.hasAccountTab { store.tab = LearnerStore.accountTab } else { store.showProfile = true }
+            } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("Welcome back").font(.subheadline).foregroundStyle(.secondary)

@@ -202,7 +202,7 @@ struct LearnerTabs: View {
     @EnvironmentObject private var store: LearnerStore
 
     // The tabs follow the role being viewed, as in the TIA TMS app:
-    //   Learner:   My Classes, Calendar, Certificates, Support, Account
+    //   Learner:   My Classes, Calendar, Certificates, Browse, Support (Account opens from My Profile)
     //   Trainer:   My Classes, Calendar, Payout, Hours, Account
     //   Admin:     Home, Calendar, Courses, Account
     //   Developer, Marketing, Franchise Admin: Home, Courses, Account
@@ -238,17 +238,31 @@ struct LearnerTabs: View {
                     CertificatesView()
                         .tabItem { Label("Certificates", systemImage: "rosette") }
                         .tag(2)
+                    CatalogView()
+                        .tabItem { Label("Browse", systemImage: "books.vertical.fill") }
+                        .tag(LearnerStore.browseTab)
                     SupportView()
                         .tabItem { Label("Support", systemImage: "lifepreserver") }
                         .tag(3)
                 }
             }
-            AccountView()
-                .tabItem { Label("Account", systemImage: "person.crop.circle.fill") }
-                .tag(4)
+            if store.hasAccountTab {
+                AccountView()
+                    .tabItem { Label("Account", systemImage: "person.crop.circle.fill") }
+                    .tag(LearnerStore.accountTab)
+            }
         }
+        .sheet(isPresented: $store.showProfile) { AccountView(asSheet: true) }
         // A staff view opens on its dashboard.
-        .onAppear { if store.staffRole != nil, store.tab == 0 { store.tab = LearnerStore.dashboardTab } }
+        .onAppear {
+            if store.staffRole != nil, store.tab == 0 { store.tab = LearnerStore.dashboardTab }
+            #if DEBUG
+            // Screenshot automation: OPEN_PROFILE=1 opens My Profile (the Account page).
+            if ProcessInfo.processInfo.environment["OPEN_PROFILE"] == "1" {
+                if store.hasAccountTab { store.tab = LearnerStore.accountTab } else { store.showProfile = true }
+            }
+            #endif
+        }
         .alert("Signed in", isPresented: Binding(get: { store.roleNotice != nil }, set: { if !$0 { store.roleNotice = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(store.roleNotice ?? "") }
@@ -261,7 +275,7 @@ struct LearnerTabs: View {
                 Button("Use \(AppLock.biometryName)") { Task { await store.answerBiometricOffer(true) } }
                 Button("Not Now", role: .cancel) { Task { await store.answerBiometricOffer(false) } }
             } message: {
-                Text("Unlock \(Site.appName) with \(AppLock.biometryName) instead of signing in again. You can change this and how long you stay signed in under Account > Sign-in.")
+                Text("Unlock \(Site.appName) with \(AppLock.biometryName) instead of signing in again. You can change this and how long you stay signed in under My Profile > Sign-in.")
             }
         }
     }

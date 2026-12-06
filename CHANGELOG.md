@@ -2,13 +2,14 @@
 
 ## [Unreleased]
 
-## [1.14] — 2026-12-06 · build 15
+## [1.14] — 2026-12-06 · build 16 (replaces build 15 in review)
 
 **What's New (user-facing):**
-> Star courses as favourites and find them in My Favourites. Your favourites are shared with the website's Browse Courses page.
+> Browse is now a tab: find any course and star it as a favourite in one tap. Your favourites are shared with the website's Browse Courses page. Your profile, settings, billing and sign out are under My Profile on the home screen.
 
+- Learner tabs are now My Classes, Calendar, Certificates, Browse and Support. Browse replaces the Account tab; tap My Profile in the Welcome back card for your profile, sign-in settings, reminders, billing, My Favourites, sign out and account deletion. Trainer and staff views keep their Account tab.
 - Favourites: a star on every course card in Browse Courses and an Add to Favourites button on the course page. One tap stars or unstars a course; if the site cannot save it, the star goes back and the app says why.
-- Browse Courses has an All / Favourites switch at the top, and Account > Explore has My Favourites. Each favourite shows its cover, code, duration, next class date and funding pills; tap it for every upcoming class date, the funding validity, View Schedule & Register and, where offered, Direct Application.
+- Browse Courses has an All / Favourites switch at the top, and My Profile > Explore has My Favourites. Each favourite shows its cover, code, duration, next class date and funding pills; tap it for every upcoming class date, the funding validity, View Schedule & Register and, where offered, Direct Application.
 - Favourites are one list with the website's Browse Courses page, so a course starred on either shows on both. Signed-in learners and trainers only; not shown when signed out or in a staff view.
 
 ## [1.13] — 2026-12-04 · build 14

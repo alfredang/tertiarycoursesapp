@@ -22,17 +22,18 @@ phone version of the LMS on www.tertiarycourses.com.sg.
 - **In-house feedback survey** — the site's own course survey, once per class.
 - **Quizzes** — lesson quizzes the trainer sets for a class: answer, submit, see the score; the site scores and records each attempt.
 - **Calendar** — a month grid of class days (TIA TMS layout); add them to the iPhone calendar.
-- **Certificates** and **Support** tabs — certificate PDFs; feedback emailed to the academy and contacts.
-  Billing (registrations and payment status) is in Account.
+- **Learner tabs** — My Classes, Calendar, Certificates, Browse, Support. Browse is the course catalog with
+  favourites; Support emails feedback to the academy. Profile, sign-in settings, reminders, billing, sign out and
+  account deletion open from **My Profile** in the home header (trainer and staff views keep an Account tab).
 - **Roles** — anyone with more than one role switches with "View as": Learner, Trainer, Admin (Current, Upcoming
   and Past classes and the calendar; tap a class for its learners with contact details and sessions attended,
   the Course Feedback Summary and each review), Developer (course list, opening on Enabled, then Disabled and
   All, and a course page with funding validity, course type,
   training and assessment hours, every courseware link and the Practice Exam switch), Marketing and Franchise Admin (dashboards).
 - **Profile** — edit name and phone; Light / Dark / System appearance saved to the account.
-- **Courses** — the public non-WSQ catalog; **account deletion** in Account.
+- **Courses** — the public non-WSQ catalog (the Browse tab for learners); **account deletion** under My Profile / Account.
 - **Favourites** — star a course on its card or course page; All / Favourites switch in Browse Courses and
-  My Favourites in Account > Explore. One list with the website's Browse Courses page
+  My Favourites in My Profile > Explore. One list with the website's Browse Courses page
   (`mobileapi/learner/favourites`, `learner/favourite`), so it can include funded courses starred on the web.
 
 ## Sister apps

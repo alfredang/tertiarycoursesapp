@@ -311,7 +311,11 @@ struct OrderCard: View {
 // MARK: - Account
 
 struct AccountView: View {
+    /// True when opened from the home header's My Profile link (learner view, no Account tab).
+    var asSheet = false
+
     @EnvironmentObject private var store: LearnerStore
+    @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
     @State private var confirmSignOut = false
     @State private var deleting = false
@@ -350,8 +354,10 @@ struct AccountView: View {
                 }
 
                 Section("Explore") {
-                    NavigationLink { CatalogView(embedded: true) } label: {
-                        Label("Browse Courses", systemImage: "books.vertical.fill")
+                    if store.hasAccountTab {
+                        NavigationLink { CatalogView(embedded: true) } label: {
+                            Label("Browse Courses", systemImage: "books.vertical.fill")
+                        }
                     }
                     if store.canFavourite {
                         NavigationLink { FavouritesView() } label: {
@@ -393,9 +399,14 @@ struct AccountView: View {
                     Text("Permanently deletes your \(Site.siteName) login account. Records we must keep by law — registrations, invoices, attendance and certificates — are retained.")
                 }
             }
-            .navigationTitle("Account")
+            .navigationTitle(asSheet ? "My Profile" : "Account")
             .navigationBarTitleDisplayMode(.inline)
             .brandToolbar()
+            .toolbar {
+                if asSheet {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                }
+            }
             .navigationDestination(isPresented: $openFavourites) { FavouritesView() }
             .navigationDestination(isPresented: $openCatalog) { CatalogView(embedded: true) }
             .confirmationDialog("Sign out of \(Site.appName)?", isPresented: $confirmSignOut, titleVisibility: .visible) {
