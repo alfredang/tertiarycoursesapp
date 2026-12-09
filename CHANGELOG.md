@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.15] — 2026-12-09 · build 17
+
+**What's New (user-facing):**
+> The app is now called TC SG LMS.
+
+- New name, TC SG LMS, on the home screen, in the app and on the App Store. Nothing else changes.
+
 ## [1.14] — 2026-12-06 · build 16 (replaces build 15 in review)
 
 **What's New (user-facing):**

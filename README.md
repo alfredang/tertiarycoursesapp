@@ -1,4 +1,4 @@
-# TC LMS SG — Tertiary Courses Singapore learner app (iOS)
+# TC SG LMS — Tertiary Courses Singapore learner app (iOS)
 
 [![Download on the App Store](https://img.shields.io/badge/Download_on_the-App_Store-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/tertiary-courses/id6787036413)
 
@@ -43,7 +43,7 @@ The same code ships as three apps; only `TertiaryCoursesApp/Site.swift`,
 
 | App | Site | Repo |
 |---|---|---|
-| TC LMS SG | www.tertiarycourses.com.sg | this repo (shared source lives here) |
+| TC SG LMS (was TC LMS SG; renamed in 1.15) | www.tertiarycourses.com.sg | this repo (shared source lives here) |
 | TC LMS MY | www.tertiarycourses.com.my | `tertiarycoursesmyapp` |
 | TC LMS GH | www.tertiarycourses.com.gh | `tertiarycoursesghapp` |
 

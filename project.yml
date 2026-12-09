@@ -6,8 +6,8 @@ options:
 settings:
   base:
     DEVELOPMENT_TEAM: GU9WTSTX9M
-    MARKETING_VERSION: "1.14"
-    CURRENT_PROJECT_VERSION: "16"
+    MARKETING_VERSION: "1.15"
+    CURRENT_PROJECT_VERSION: "17"
     SWIFT_VERSION: "5.0"
 targets:
   TertiaryCourses:
@@ -33,7 +33,7 @@ targets:
     info:
       path: TertiaryCoursesApp/Info.plist
       properties:
-        CFBundleDisplayName: TC LMS SG
+        CFBundleDisplayName: TC SG LMS
         # Practice Exam: open the AI Exams app when it is installed (canOpenURL), else the browser.
         LSApplicationQueriesSchemes:
           - aiexams
